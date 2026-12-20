@@ -671,7 +671,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   :root { --ink:#16202a; --text:#1d2833; --mute:#4d5a67; --line:#d3d9df; --paper:#f4f2ec; --card:#fff; --walk:#16202a; --tram:#1f6fd6; --bus:#7a3fb8; --train:#9a5a12; --cable:#d6451f; --air:#d6451f; --trail:#1c8a4a; --tunnel:#b0125b; --danger:#c62828; --dangerbg:#fdecec; --ok:#1c8a4a; --explorebg:#fbeef4; --soft:#eef1f4; --warnbg:#fdf1e7; --warntx:#5c2c0b; }
   body.dark { --ink:#0b1016; --text:#eef1f4; --mute:#aab4be; --line:#35414d; --paper:#10161c; --card:#1a222b; --walk:#eef1f4; --dangerbg:#3a1616; --explorebg:#34172a; --soft:#1f2a34; --warnbg:#33250f; --warntx:#f4d9b8; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--paper); font-size:16px; }
+  html { height:100%; background:#f4f2ec; } html.dark { background:#10161c; }
+  html,body { margin:0; }
+  body { min-height:100%; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--paper); font-size:16px; }
   button { font:inherit; color:inherit; }
   #top { display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--ink); color:#fff; height:60px; position:sticky; top:0; z-index:900; }
   #tabs { display:flex; gap:6px; overflow-x:auto; flex:1; scrollbar-width:none; }
@@ -684,6 +686,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #strip { position:sticky; top:60px; z-index:890; background:var(--card); border-bottom:1px solid var(--line); padding:7px 12px; font-size:14.5px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
   #strip b { font-variant-numeric:tabular-nums; }
   #strip .lim { color:var(--danger); font-weight:700; }
+  body.dark #strip .lim, body.dark .tl li.k-limit h3 { color:#ff9a8f; }
+  body.dark .tl li.phase { background:#2b3947; }
+  body.dark .stat.red b { color:#ffb4ab; }
   #strip .gps { color:var(--tram); font-weight:600; }
   #offline { display:none; background:var(--warnbg); color:var(--warntx); padding:6px 12px; font-size:14px; border-bottom:1px solid var(--line); }
   #app { display:grid; grid-template-columns:minmax(0,1fr) 460px; height:calc(100dvh - 60px - 40px); }
@@ -1008,7 +1013,7 @@ $('bfit').onclick = fitAll;
 const setView = v => { document.body.classList.toggle('v-map', v === 'map'); document.body.classList.toggle('v-steps', v !== 'map'); $('vmap').classList.toggle('on', v === 'map'); $('vsteps').classList.toggle('on', v !== 'map'); if (v === 'map') setTimeout(() => { map.invalidateSize(); if (!map._fitted) { fitAll(); map._fitted = true; } }, 60); };
 $('vmap').onclick = () => setView('map'); $('vsteps').onclick = () => setView('steps');
 
-const dark = on => { document.body.classList.toggle('dark', on); store.set('dark', on ? '1' : '0'); $('bdark2').textContent = on ? 'Modo claro' : 'Modo escuro'; };
+const dark = on => { document.body.classList.toggle('dark', on); document.documentElement.classList.toggle('dark', on); store.set('dark', on ? '1' : '0'); $('bdark2').textContent = on ? 'Modo claro' : 'Modo escuro'; };
 $('bdark2').onclick = () => dark(!document.body.classList.contains('dark'));
 if (store.get('dark') === '1') dark(true);
 
@@ -1065,6 +1070,7 @@ function checks(list, key, two) { return '<div class="chk' + (two ? ' two' : '')
 function show(i) {
   const d = D.days[i]; cur = d;
   [...tabs.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  try { tabs.children[i].scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
   try { history.replaceState(null, '', '#' + d.id); } catch (e) {}
   layer.clearLayers(); labels = []; all = []; pins = []; target = null; map._fitted = false;
   const used = new Set();
